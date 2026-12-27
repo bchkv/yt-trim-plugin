@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+Modules/
+package/Chrome/
+package/Firefox/
+package/yt-trim-host
+dist/
+*.mp4
+*.part

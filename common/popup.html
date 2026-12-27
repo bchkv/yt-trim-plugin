@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>YT Trim</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="icon32.png" width="32" height="32" alt="">
+  <h1>YT Trim</h1>
+  <span id="health">Checking…</span>
+</header>
+<main>
+<section>
+  <div class="topline"><b>Clip range</b><span id="duration">—</span></div>
+  <div class="range">
+    <label>Start<input id="start" type="text" spellcheck="false" placeholder="00:00:00" maxlength="16"></label>
+    <label>End<input id="end" type="text" spellcheck="false" placeholder="00:00:00" maxlength="16"></label>
+  </div>
+  <div class="row"><button id="mark" disabled>Mark start</button><button id="clear" disabled>Reset</button></div>
+</section>
+<button id="export" disabled>Export &amp; copy MP4</button>
+<output aria-live="polite" id="status">Open a YouTube video and press ⌥S twice.</output>
+<div class="links"><button id="copy" disabled>Copy last MP4</button><button id="private" disabled>Use sign-in once…</button></div>
+</main>
+<footer><span>Movies / YouTube Clips</span><span>MP4 · up to 720p</span></footer>
+<script src="popup.js"></script>
+</body></html>

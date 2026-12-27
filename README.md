@@ -1,0 +1,63 @@
+# YT Trim
+
+Press **⌥S** on YouTube, jump to the end of a technique, and press **⌥S** again. When the clip is ready, press **⌘V** in Obsidian to embed the video in a note. You can paste into Finder or another app that accepts files, too.
+
+YT Trim uses the player’s timestamps. Pauses, playback speed, the mouse pointer and on-screen controls do not appear in the export. You can skip straight to the end of a clip.
+
+[Download YT Trim for Apple silicon Macs](https://github.com/bchkv/yt-trim-plugin/releases/latest/download/YT-Trim-macOS-arm64.zip)
+
+## Requirements
+
+- Apple silicon Mac running macOS 15.2 or newer.
+- Google Chrome 116+ or Firefox 140+. The local Firefox build is temporary and must be loaded again after a restart.
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org/) with libx264, and a [supported JavaScript runtime and EJS](https://github.com/yt-dlp/yt-dlp/wiki/EJS) for YouTube extraction. The helper looks in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, `/usr/bin` and `/bin`.
+- Apple Command Line Tools for the Python 3 installer. Building from source also requires a Swift toolchain and a macOS SDK supporting macOS 15.2.
+
+## Install
+
+1. Unzip the release and keep the **YT Trim** folder in a permanent location. The helper is locally signed and has not been notarized by Apple. Review the source and build locally if preferred.
+2. Run **Install Helper.command** once. It registers a helper for your macOS user. The browser starts it on demand. No background service or login item is added.
+3. Load one of the browser folders below and reload any YouTube tabs you already had open.
+
+### Chrome
+
+Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the **Chrome** folder. Keep the unpacked folder in place. [Chrome’s local installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+
+### Firefox
+
+Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose **Firefox/manifest.json**. If prompted, allow YT Trim to run on youtube.com. This build has not been submitted to Mozilla. [Firefox removes temporary add-ons when the browser restarts](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
+
+## Use
+
+| Action | Result |
+| --- | --- |
+| ⌥S | Mark the current playback time. |
+| ⌥S again | Export from the start mark to the new time, then copy the file. |
+| Esc | Clear a pending start mark. |
+| Toolbar button | Enter or adjust both times, reset a range, or copy the last clip again. |
+| ⌘V in a note | Paste the copied file into your vault. |
+
+Only use videos you have permission to download. The shortcut ignores text fields, active ads and unfinished seeks. For manual times, enter seconds, `MM:SS` or `HH:MM:SS`. The end is an absolute position. For example, 03:21 to 04:40 selects 79 seconds.
+
+Clips stay in **~/Movies/YouTube Clips**. Each file includes the YouTube ID, both timestamps and a unique suffix. Pasting in Obsidian normally creates a second copy in your vault. Keep the original in place until you paste.
+
+The helper asks yt-dlp for a time range and uses FFmpeg to produce H.264 video up to 720 pixels high with AAC audio. It checks both tracks and duration before copying a macOS file reference. Frame rounding can introduce a small timing difference. Transfer size and processing time depend on the stream, server seeking and your connection. Active live streams and videos without audio are unsupported.
+
+## Access and privacy
+
+The extension runs on YouTube pages only. It passes a video ID and two timestamps to a local helper using [browser native messaging](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging). The helper contacts YouTube via yt-dlp. The extension stores the last filename and export status in browser session storage. It doesn’t read your clipboard or request browser cookie permissions.
+
+Regular exports explicitly disable browser cookies. **Use sign-in once** in the toolbar asks for a separate macOS confirmation. If you allow it, the local yt-dlp program can access cookies across the browser’s default or most recent profile, including sites outside YouTube. Use this only when authorized and necessary. The [yt-dlp project warns about account restrictions](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies). Sign-in does not guarantee a successful export. If the video player shows an access notice, resolve that first.
+
+## Troubleshooting
+
+- **Setup needed** — run the installer, check that yt-dlp and FFmpeg are installed, then reopen the popup.
+- **No response to ⌥S** — reload the tab, check extension site access, and move focus out of any text field. Use the toolbar to set times manually if another app owns the shortcut.
+- **YouTube declines an export** — check video access and your yt-dlp version. For your own uploads, [YouTube Studio](https://support.google.com/youtube/answer/56100) also offers file downloads.
+- **Paste failed** — use **Copy last MP4** in the toolbar or drag the file from the clips folder.
+
+## Build and remove
+
+Run `./build.sh` from the repository root. This compiles and ad hoc signs the native helper, assembles both Manifest V3 extensions, checks the manifests and installer using a temporary directory, and writes the distributable archive to `dist/`. The Chrome manifest’s public key keeps its unpacked ID stable. No private signing key is included.
+
+To uninstall, remove the extension in your browser and run **Remove Helper.command**. It removes the helper under `~/Library/Application Support/YT Trim Extension` and its registrations under the Chrome and Mozilla NativeMessagingHosts directories. It keeps your exported clips.

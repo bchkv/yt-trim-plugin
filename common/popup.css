@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:#f5f7f6;--surface:#fff;--line:#dbe4e0;--type:#142e2b;--sub:#596e68;--green:#006d59;--tint:#e1f4ec;--bad:#a0391a}
+@media(prefers-color-scheme:dark){:root{--paper:#142220;--surface:#1d302d;--line:#364c47;--type:#ecf6f2;--sub:#adc0b9;--green:#7edfc2;--tint:#28433c;--bad:#ffaf95}}
+body{margin:0;width:344px;font:13px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--paper);color:var(--type)}
+header,.topline,.range,.links,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:16px 18px 12px;gap:8px}
+h1{font-size:19px;letter-spacing:-.7px;margin:0 auto 0 0}
+#health{font-size:11px;font-weight:600;color:var(--sub)}
+#health.good{color:var(--green)}
+main{padding:0 18px}
+section{padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.topline{margin-bottom:10px;font-size:14px}
+#duration{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--green)}
+.range{margin-bottom:13px}
+label{color:var(--sub);font-size:12px;min-width:0;font-weight:550}
+button,input{font:inherit;outline-offset:3px}
+input{display:block;color:var(--type);min-width:0;width:100%;margin-top:4px;padding:8px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font:13px/1.35 ui-monospace,Menlo,monospace;text-align:center}
+button{color:var(--green);font-weight:600;border:0;background:none;padding:7px 0;cursor:pointer}
+button:hover:enabled{filter:brightness(.91);text-decoration:underline}
+button:disabled{opacity:.5;cursor:default}
+#mark{flex:1;background:var(--tint);border-radius:9px}
+#clear{padding:6px;color:var(--sub)}
+#export{width:100%;padding:11px;margin-top:12px;background:#007964;border-radius:11px;color:white;font-size:14px}
+output{display:block;min-height:44px;margin:12px 0 3px;color:var(--sub);font-size:13px}
+#status.error,#health.error{color:var(--bad)}
+.links{font-size:12px}
+footer{padding:11px 18px 14px;margin-top:6px;font-size:11px;color:var(--sub);border-top:1px solid var(--line)}
