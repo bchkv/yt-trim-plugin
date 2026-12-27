@@ -1,6 +1,6 @@
 # YT Trim
 
-Open a YouTube video. Press **⌥S** to mark the start. Skip ahead and press **⌥S** again to save the clip as an MP4.
+Open a YouTube video and press **⌥S** where you want your clip to start. Press it again at the end to save the clip as an MP4.
 
 [Download YT Trim for Apple silicon Macs](https://github.com/bchkv/yt-trim-plugin/releases/latest/download/YT-Trim-macOS-arm64.zip) · [Firefox extension only](https://github.com/bchkv/yt-trim-plugin/releases/latest/download/YT-Trim-Firefox.xpi)
 
