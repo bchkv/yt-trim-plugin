@@ -4,12 +4,12 @@ Press **⌥S** on YouTube, jump to the end of a technique, and press **⌥S** ag
 
 YT Trim uses the player’s timestamps. Pauses, playback speed, the mouse pointer and on-screen controls do not appear in the export. You can skip straight to the end of a clip.
 
-[Download YT Trim for Apple silicon Macs](https://github.com/bchkv/yt-trim-plugin/releases/latest/download/YT-Trim-macOS-arm64.zip)
+[Download YT Trim for Apple silicon Macs](https://github.com/bchkv/yt-trim-plugin/releases/latest/download/YT-Trim-macOS-arm64.zip) · [Firefox extension only](https://github.com/bchkv/yt-trim-plugin/releases/latest/download/YT-Trim-Firefox.xpi)
 
 ## Requirements
 
 - Apple silicon Mac running macOS 15.2 or newer.
-- Google Chrome 116+ or Firefox 140+. The local Firefox build is temporary and must be loaded again after a restart.
+- Google Chrome 116+ or desktop Firefox 140+.
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org/) with libx264, and a [supported JavaScript runtime and EJS](https://github.com/yt-dlp/yt-dlp/wiki/EJS) for YouTube extraction. The helper looks in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, `/usr/bin` and `/bin`.
 - Apple Command Line Tools for the Python 3 installer. Building from source also requires a Swift toolchain and a macOS SDK supporting macOS 15.2.
 
@@ -17,7 +17,7 @@ YT Trim uses the player’s timestamps. Pauses, playback speed, the mouse pointe
 
 1. Unzip the release and keep the **YT Trim** folder in a permanent location. The helper is locally signed and has not been notarized by Apple. Review the source and build locally if preferred.
 2. Run **Install Helper.command** once. It registers a helper for your macOS user. The browser starts it on demand. No background service or login item is added.
-3. Load one of the browser folders below and reload any YouTube tabs you already had open.
+3. Follow the steps below for your browser, then reload any YouTube tabs you already had open.
 
 ### Chrome
 
@@ -25,7 +25,13 @@ Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** a
 
 ### Firefox
 
-To test the unpacked build, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose **Firefox/manifest.json**. If prompted, allow YT Trim to run on youtube.com. [Firefox removes temporary add-ons when the browser restarts](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
+1. If you previously loaded YT Trim as a temporary extension, restart Firefox once to clear that copy.
+2. Open `about:addons` (⌘⇧A), click the gear menu, choose **Install Add-on From File…** and select **YT-Trim-Firefox.xpi** in the extracted folder.
+3. Review the Firefox permissions, add the extension and allow YT Trim to run on YouTube. Reload any existing YouTube tabs.
+
+The Mozilla-signed extension stays installed after a restart. Updates are manual. Install newer XPI files from [GitHub Releases](https://github.com/bchkv/yt-trim-plugin/releases) the same way. If the 3.0.0 helper is already installed, you can keep it for 3.0.1.
+
+For development only, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose **package/Firefox/manifest.json** after building from source. [Firefox removes temporary add-ons when the browser restarts](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
 
 ## Use
 
@@ -63,5 +69,7 @@ Regular exports explicitly disable browser cookies. **Use sign-in once** in the 
 Run `./build.sh` from the repository root. This compiles and ad hoc signs the native helper, assembles both Manifest V3 extensions, checks the manifests and installer using a temporary directory, and writes the distributable archive to `dist/`. The Chrome manifest’s public key keeps its unpacked ID stable. No private signing key is included.
 
 The build also creates a Firefox-only `*-submission.zip` in `dist/` for [Mozilla signing](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/). This unsigned archive contains the generated manifest and the original scripts, styles, HTML and icons from `common/`. It excludes the Mac helper and the Chrome build.
+
+For a signed release, test the returned XPI in a fresh Firefox profile and confirm it remains enabled after restarting. Then run `python3 -I release.py --signed-firefox /path/to/signed.xpi` from the repository root. The packager compares the extension files with the local build and includes the original XPI in the Mac ZIP. Firefox verifies the Mozilla signature during installation.
 
 To uninstall, remove the extension in your browser and run **Remove Helper.command**. It removes the helper under `~/Library/Application Support/YT Trim Extension` and its registrations under the Chrome and Mozilla NativeMessagingHosts directories. It keeps your exported clips.

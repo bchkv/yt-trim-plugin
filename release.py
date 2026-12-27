@@ -1,26 +1,53 @@
-"""Package an explicit list of runtime files, including the executable bits."""
+"""Package the Mac helper and browser builds, optionally with a signed Firefox XPI."""
+import argparse
 import json
 from pathlib import Path
 import zipfile
 
 root = Path(__file__).resolve().parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--signed-firefox', type=Path, help='Mozilla-signed XPI already tested in Firefox')
+args = parser.parse_args()
 out = root / 'dist'
 out.mkdir(exist_ok=True)
 package = root / 'package'
 files = ['Install Helper.command','Remove Helper.command','setup.py','yt-trim-host']
 assets = ['manifest.json','background.js','content.js','icon16.png','icon32.png','icon128.png','popup.html','popup.css','popup.js']
-for browser in ['Chrome','Firefox']:
+firefox = package / 'Firefox'
+if args.signed_firefox:
+    # Check contents against the current sources. Firefox verifies the signature
+    # itself during the permanent installation test before release.
+    with zipfile.ZipFile(args.signed_firefox) as signed:
+        names = signed.namelist()
+        if len(set(names)) != len(names) or signed.testzip() is not None:
+            parser.error('Invalid XPI archive')
+        metadata = {name for name in names if name.startswith('META-INF/')}
+        if not {'META-INF/mozilla.rsa','META-INF/mozilla.sf','META-INF/manifest.mf'} <= metadata:
+            parser.error('Missing Mozilla signature files')
+        if set(names) - metadata != set(assets):
+            parser.error('Unexpected Firefox file list')
+        for name in assets:
+            contents = signed.read(name)
+            expected = (firefox / name).read_bytes()
+            # Mozilla may remove the manifest's final line break when signing.
+            if name == 'manifest.json' and contents + b'\n' == expected:
+                continue
+            if contents != expected:
+                parser.error('Different Firefox file in XPI: ' + name)
+
+for browser in (['Chrome'] if args.signed_firefox else ['Chrome','Firefox']):
     for name in assets:
         files.append(browser + '/' + name)
 target = out / 'YT-Trim-macOS-arm64.zip'
 with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED) as z:
     for name in files:
         z.write(package/name, 'YT Trim/' + name)
+    if args.signed_firefox:
+        z.write(args.signed_firefox, 'YT Trim/YT-Trim-Firefox.xpi')
     z.write(root/'README.md','YT Trim/README.md')
 print(target)
 
 # Mozilla needs just the extension with manifest.json at the archive root.
-firefox = package / 'Firefox'
 version = json.loads((firefox / 'manifest.json').read_text())['version']
 submission = out / f'YT-Trim-Firefox-{version}-submission.zip'
 with zipfile.ZipFile(submission, 'w') as archive:
