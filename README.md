@@ -1,8 +1,6 @@
 # YT Trim
 
-Press **⌥S** on YouTube, jump to the end of a technique, and press **⌥S** again. When the clip is ready, press **⌘V** in Obsidian to embed the video in a note. You can paste into Finder or another app that accepts files, too.
-
-YT Trim uses the player’s timestamps. Pauses, playback speed, the mouse pointer and on-screen controls do not appear in the export. You can skip straight to the end of a clip.
+Open a YouTube video. Press **⌥S** to mark the start. Skip ahead and press **⌥S** again to save the clip as an MP4.
 
 [Download YT Trim for Apple silicon Macs](https://github.com/bchkv/yt-trim-plugin/releases/latest/download/YT-Trim-macOS-arm64.zip) · [Firefox extension only](https://github.com/bchkv/yt-trim-plugin/releases/latest/download/YT-Trim-Firefox.xpi)
 
@@ -39,15 +37,14 @@ For development only, open `about:debugging#/runtime/this-firefox`, click **Load
 
 | Action | Result |
 | --- | --- |
-| ⌥S | Mark the current playback time. |
-| ⌥S again | Export from the start mark to the new time, then copy the file. |
+| ⌥S | Mark the start of the clip. |
+| ⌥S again | Mark the end and save the MP4. |
 | Esc | Clear a pending start mark. |
 | Toolbar button | Enter or adjust both times, reset a range, or copy the last clip again. |
-| ⌘V in a note | Paste the copied file into your vault. |
 
 Only use videos you have permission to download. The shortcut ignores text fields, active ads and unfinished seeks. For manual times, enter seconds, `MM:SS` or `HH:MM:SS`. The end is an absolute position. For example, 03:21 to 04:40 selects 79 seconds.
 
-Clips stay in **~/Movies/YouTube Clips**. Each file includes the YouTube ID, both timestamps and a unique suffix. Pasting in Obsidian normally creates a second copy in your vault. Keep the original in place until you paste.
+YT Trim saves MP4s in `~/Movies/YouTube Clips` and copies each file to the clipboard.
 
 The helper asks yt-dlp for a time range and uses FFmpeg to produce H.264 video up to 720 pixels high with AAC audio. It checks both tracks and duration before copying a macOS file reference. Frame rounding can introduce a small timing difference. Transfer size and processing time depend on the stream, server seeking and your connection. Active live streams and videos without audio are unsupported.
 
