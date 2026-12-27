@@ -20,6 +20,7 @@ for browser in ('Chrome', 'Firefox'):
         if not asset.name.startswith('.'):
             assert (ext / asset.name).read_bytes() == asset.read_bytes()
     if browser == 'Chrome':
+        assert 'update_url' not in data and 'browser_specific_settings' not in data
         digest = hashlib.sha256(base64.b64decode(data['key'])).hexdigest()[:32]
         extension_id = ''.join(chr(ord('a')+int(c,16)) for c in digest)
         assert extension_id == expected['chrome'] == setup['CHROME']
@@ -28,6 +29,7 @@ for browser in ('Chrome', 'Firefox'):
         assert set(settings) == {'gecko'}  # macOS host, no Android build
         gecko = settings['gecko']
         assert gecko['id'] == expected['firefox'] == setup['FIREFOX']
+        assert gecko['update_url'] == 'https://raw.githubusercontent.com/bchkv/yt-trim-plugin/main/updates.json'
         assert int(gecko['strict_min_version'].split('.')[0]) >= 140
         assert set(gecko['data_collection_permissions']['required']) == {
             'browsingActivity', 'websiteContent', 'websiteActivity'

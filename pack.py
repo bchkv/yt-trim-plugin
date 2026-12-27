@@ -15,6 +15,7 @@ for browser in ['Chrome','Firefox']:
   # Native messaging hands a YouTube video identifier and selected playback
   # range to yt-dlp via the local Mac helper. Firefox handles install consent.
   gecko=dict(id=ids['firefox'],strict_min_version='140.0',
+             update_url='https://raw.githubusercontent.com/bchkv/yt-trim-plugin/main/updates.json',
              data_collection_permissions=dict(required=['browsingActivity','websiteContent','websiteActivity']))
-  cfg.update(version='3.0.1',background=dict(scripts=['background.js']),browser_specific_settings=dict(gecko=gecko))
+  cfg.update(version='3.0.2',background=dict(scripts=['background.js']),browser_specific_settings=dict(gecko=gecko))
  (dest/'manifest.json').write_text(json.dumps(cfg,indent=2)+'\n')
