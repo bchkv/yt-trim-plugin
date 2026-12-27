@@ -1,5 +1,6 @@
 """Package the Mac helper and browser builds, optionally with a signed Firefox XPI."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import zipfile
@@ -14,6 +15,8 @@ package = root / 'package'
 files = ['Install Helper.command','Remove Helper.command','setup.py','yt-trim-host']
 assets = ['manifest.json','background.js','content.js','icon16.png','icon32.png','icon128.png','popup.html','popup.css','popup.js']
 firefox = package / 'Firefox'
+manifest = json.loads((firefox / 'manifest.json').read_text())
+version = manifest['version']
 if args.signed_firefox:
     # Check contents against the current sources. Firefox verifies the signature
     # itself during the permanent installation test before release.
@@ -35,6 +38,20 @@ if args.signed_firefox:
             if contents != expected:
                 parser.error('Different Firefox file in XPI: ' + name)
 
+    gecko = manifest['browser_specific_settings']['gecko']
+    if gecko.get('update_url') != 'https://raw.githubusercontent.com/bchkv/yt-trim-plugin/main/updates.json':
+        parser.error('Unexpected Firefox update URL')
+    update = {
+        'version': version,
+        'update_link': f'https://github.com/bchkv/yt-trim-plugin/releases/download/v{version}/YT-Trim-Firefox.xpi',
+        'update_hash': 'sha256:' + hashlib.sha256(args.signed_firefox.read_bytes()).hexdigest(),
+        'applications': {'gecko': {'strict_min_version': gecko['strict_min_version']}},
+    }
+    # Stage the feed. Publish only after the versioned URL serves this exact XPI.
+    feed = {'addons': {gecko['id']: {'updates': [update]}}}
+    (out / 'updates.json').write_text(json.dumps(feed, indent=2) + '\n')
+    print(out / 'updates.json')
+
 for browser in (['Chrome'] if args.signed_firefox else ['Chrome','Firefox']):
     for name in assets:
         files.append(browser + '/' + name)
@@ -48,7 +65,6 @@ with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED) as z:
 print(target)
 
 # Mozilla needs just the extension with manifest.json at the archive root.
-version = json.loads((firefox / 'manifest.json').read_text())['version']
 submission = out / f'YT-Trim-Firefox-{version}-submission.zip'
 with zipfile.ZipFile(submission, 'w') as archive:
     for name in assets:

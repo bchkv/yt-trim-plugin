@@ -1,0 +1,18 @@
+{
+  "addons": {
+    "yt-trim@extensions.local": {
+      "updates": [
+        {
+          "version": "3.0.1",
+          "update_link": "https://github.com/bchkv/yt-trim-plugin/releases/download/v3.0.1/YT-Trim-Firefox.xpi",
+          "update_hash": "sha256:0329edb2e54980bbf847d764000ce99bdf26399e5e7c63553c6782f63de2cd68",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "140.0"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
