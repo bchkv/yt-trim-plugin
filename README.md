@@ -25,7 +25,7 @@ Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** a
 
 ### Firefox
 
-Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose **Firefox/manifest.json**. If prompted, allow YT Trim to run on youtube.com. This build has not been submitted to Mozilla. [Firefox removes temporary add-ons when the browser restarts](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
+To test the unpacked build, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose **Firefox/manifest.json**. If prompted, allow YT Trim to run on youtube.com. [Firefox removes temporary add-ons when the browser restarts](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
 
 ## Use
 
@@ -47,6 +47,8 @@ The helper asks yt-dlp for a time range and uses FFmpeg to produce H.264 video u
 
 The extension runs on YouTube pages only. It passes a video ID and two timestamps to a local helper using [browser native messaging](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging). The helper contacts YouTube via yt-dlp. The extension stores the last filename and export status in browser session storage. It doesn’t read your clipboard or request browser cookie permissions.
 
+YT Trim 3.0.1 for Firefox declares browsing activity, website content and website activity for the video identifier, clip selection and requested download. The helper receives these details only when you request an export. Copying an existing clip again sends its filename to the helper. There is no analytics service.
+
 Regular exports explicitly disable browser cookies. **Use sign-in once** in the toolbar asks for a separate macOS confirmation. If you allow it, the local yt-dlp program can access cookies across the browser’s default or most recent profile, including sites outside YouTube. Use this only when authorized and necessary. The [yt-dlp project warns about account restrictions](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies). Sign-in does not guarantee a successful export. If the video player shows an access notice, resolve that first.
 
 ## Troubleshooting
@@ -59,5 +61,7 @@ Regular exports explicitly disable browser cookies. **Use sign-in once** in the 
 ## Build and remove
 
 Run `./build.sh` from the repository root. This compiles and ad hoc signs the native helper, assembles both Manifest V3 extensions, checks the manifests and installer using a temporary directory, and writes the distributable archive to `dist/`. The Chrome manifest’s public key keeps its unpacked ID stable. No private signing key is included.
+
+The build also creates a Firefox-only `*-submission.zip` in `dist/` for [Mozilla signing](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/). This unsigned archive contains the generated manifest and the original scripts, styles, HTML and icons from `common/`. It excludes the Mac helper and the Chrome build.
 
 To uninstall, remove the extension in your browser and run **Remove Helper.command**. It removes the helper under `~/Library/Application Support/YT Trim Extension` and its registrations under the Chrome and Mozilla NativeMessagingHosts directories. It keeps your exported clips.

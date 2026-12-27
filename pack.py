@@ -1,5 +1,5 @@
 from pathlib import Path
-import shutil,json,os
+import shutil,json
 root=Path(__file__).resolve().parent
 ids=json.loads((root/'ids.json').read_text())
 hosts=['https://www.youtube.com/*','https://youtube.com/*','https://m.youtube.com/*']
@@ -12,5 +12,9 @@ for browser in ['Chrome','Firefox']:
  if browser=='Chrome':
   cfg.update(background=dict(service_worker='background.js'),key=ids['key'],minimum_chrome_version='116')
  else:
-  cfg.update(background=dict(scripts=['background.js']),browser_specific_settings=dict(gecko=dict(id=ids['firefox'],strict_min_version='140.0',data_collection_permissions=dict(required=['none']))))
+  # Native messaging hands a YouTube video identifier and selected playback
+  # range to yt-dlp via the local Mac helper. Firefox handles install consent.
+  gecko=dict(id=ids['firefox'],strict_min_version='140.0',
+             data_collection_permissions=dict(required=['browsingActivity','websiteContent','websiteActivity']))
+  cfg.update(version='3.0.1',background=dict(scripts=['background.js']),browser_specific_settings=dict(gecko=gecko))
  (dest/'manifest.json').write_text(json.dumps(cfg,indent=2)+'\n')

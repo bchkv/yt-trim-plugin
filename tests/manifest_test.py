@@ -24,7 +24,14 @@ for browser in ('Chrome', 'Firefox'):
         extension_id = ''.join(chr(ord('a')+int(c,16)) for c in digest)
         assert extension_id == expected['chrome'] == setup['CHROME']
     else:
-        assert data['browser_specific_settings']['gecko']['id'] == expected['firefox'] == setup['FIREFOX']
+        settings = data['browser_specific_settings']
+        assert set(settings) == {'gecko'}  # macOS host, no Android build
+        gecko = settings['gecko']
+        assert gecko['id'] == expected['firefox'] == setup['FIREFOX']
+        assert int(gecko['strict_min_version'].split('.')[0]) >= 140
+        assert set(gecko['data_collection_permissions']['required']) == {
+            'browsingActivity', 'websiteContent', 'websiteActivity'
+        }
 assert setup['HOST'] == expected['host']
 assert expected['host'] in (root/'common/background.js').read_text()
 print('PASS browser identity and scope checks')
